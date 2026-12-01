@@ -5,6 +5,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 
 import { compareSync } from "bcrypt-ts-edge";
 import type { NextAuthConfig } from "next-auth";
+import { NextResponse } from "next/server";
 export const  config = {
 
     pages : {
@@ -54,24 +55,16 @@ adapter: PrismaAdapter(prisma),
 })
 ],
 callbacks: {
-    async session({session, user,trigger, token} : any) {
-
-        session.user.id = token.sub;
-        session.user.role = user.role;
-        session.user.name = user.name;
-
-        console.log(token);
-        //set the user iD  from the token
-        if (token.sub) {
-            session.user.id = token.sub;
-        }
-
-        // if  there is an update , set the user name
-        if(trigger === 'update') {
-            session.user.name = user.name;
+    async session({session, token} : any) {
+        if (session.user) {
+            if (token.sub) {
+                session.user.id = token.sub;
+            }
+            session.user.role = token.role;
+            session.user.name = token.name;
         }
         return session;
-    }
+    },
     async jwt({token,user,trigger,session} : any ){
         //Assign user fields to token
         if(user ) {
@@ -90,6 +83,28 @@ if(user.name === 'NO_NAME'){
         }
         return token;
 
+    },
+    authorized({request,auth}: any){
+        // check from session cart cookie
+        if(!request.cookies.get('sessionCartId')) {
+//generate  new seesion cart id cookie
+const sessionCartId = crypto.randomUUID();
+
+//Clone the req headers
+const newRequestHeaders = new Headers(request.headers);
+
+// Create new response and add the new headers
+const response = NextResponse.next({
+    request : {
+        headers: newRequestHeaders
+    }
+});
+//set newly generated sessionCartId in the response cookies
+response.cookies.set('sessionCartId',sessionCartId);
+return response;
+        } else {
+            return true;
+        }
     }
 }
 } satisfies NextAuthConfig;

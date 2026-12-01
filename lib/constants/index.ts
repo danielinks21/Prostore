@@ -4,8 +4,8 @@ export const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhos
 export const LASTEST_PRODUCTS_LIMIT = Number(process.env.LASTEST_PRODUCTS_LIMIT) || 4;
 
 export const signInDefaultValves = {
-  email: '',
-  password: '',
+  email: 'admin@example.com',
+  password: '123456',
 }
 
 

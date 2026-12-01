@@ -48,3 +48,15 @@ export function formatError(error: unknown): string {
 
     return "An unexpected error occurred.";
 }
+
+
+//round number to 2 decimal places
+export function round2(valve: number | string) {
+    if (typeof valve === "number") {
+      return Math.round((valve + Number.EPSILON) * 100) / 100;
+    } else if (typeof valve === "string") {
+       return Math.round((Number(valve) + Number.EPSILON) * 100) / 100;
+    } else {
+        throw new Error ('Valve must be a number or string')
+    }
+}

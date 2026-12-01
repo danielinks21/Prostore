@@ -4,7 +4,7 @@ import "./assets/styles/globals.css";
 import {APP_NAME, SERVER_URL} from "@/lib/constants";
 import { APP_DESCRIPTION } from "@/lib/constants";
 import { ThemeProvider } from "next-themes";
-
+import { Toaster } from "@/components/ui/toast";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -22,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className={`${inter.className} antialiased`}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           {children}
+          <Toaster  />
         </ThemeProvider>
       </body>
     </html>
