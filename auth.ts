@@ -6,6 +6,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { compareSync } from "bcrypt-ts-edge";
 import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 export const  config = {
 
     pages : {
@@ -68,7 +69,31 @@ callbacks: {
     async jwt({token,user,trigger,session} : any ){
         //Assign user fields to token
         if(user ) {
+token.id = user.id;
 token.role = user.role;
+
+// Handle session updates (e.g., name change)
+if (session?.user?.name && trigger === 'update') {
+  token.name = session.user.name;
+}
+
+if (trigger === 'signIn' || trigger === 'signUp') {
+    const sessionCartId = (await cookies()).get('sessionCartId')?.value;
+    if (sessionCartId) {
+        const sessionCart = await prisma.cart.findFirst({
+            where: { sessionCartId },
+        });
+        if (sessionCart) {
+            await prisma.cart.deleteMany({
+                where: { userId: user.id },
+            });
+            await prisma.cart.update({
+                where: { id: sessionCart.id },
+                data: { userId: user.id },
+            });
+        }
+    }
+}
 
 //if user has no name then use email
 if(user.name === 'NO_NAME'){
@@ -85,6 +110,18 @@ if(user.name === 'NO_NAME'){
 
     },
     authorized({request,auth}: any){
+        const protectedPaths = [
+            /\/shipping-address/,
+            /\/payment-method/,
+            /\/place-order/,
+            /\/profile/,
+            /\/user\/(.*)/,
+            /\/order\/(.*)/,
+            /\/admin/,
+        ];
+        const { pathname } = request.nextUrl;
+        if (!auth && protectedPaths.some((path) => path.test(pathname))) return false;
+
         // check from session cart cookie
         if(!request.cookies.get('sessionCartId')) {
 //generate  new seesion cart id cookie

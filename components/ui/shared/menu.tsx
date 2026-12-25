@@ -4,6 +4,7 @@ import { ShoppingCart, UserIcon, EllipsisVertical } from "lucide-react";
 import ModeToggle from "./mode-toggle";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "../sheet";
 import Userbutton from "./header/user-button";
+import Search from "./header/search";
 const Menu = () => {
     return ( <div className="flex justify-end gap-3 ">
 <nav className="hidden md:flex w-full max-w-xs gap-1">
@@ -25,6 +26,9 @@ const Menu = () => {
 
         <SheetContent className="flex flex-col items-start">
             <SheetTitle>Menu</SheetTitle>
+            <div className='mt-10'>
+              <Search />
+            </div>
             <ModeToggle />
             <Button nativeButton={false} variant='ghost' render={<Link href="/cart"  className="flex items-center gap-2" />}>
                 <ShoppingCart /> Cart

@@ -10,6 +10,9 @@ import ProductPrice from "@/components/product-price";
 import ProductImages from "@/components/ui/shared/product/product-images";
 import AddToCart from "@/components/ui/shared/product/add-to-cart";
 import { getMyCart } from "@/lib/Actions/cart.actions";
+import { auth } from "@/auth";
+import ReviewList from "./review-list";
+import Rating from "@/components/shared/product/rating";
 const ProouctDetailsPage = async (props: {
     params: Promise<{slug: string}>
 }) => {
@@ -20,6 +23,8 @@ const ProouctDetailsPage = async (props: {
         notFound();
     }
   const cart = await getMyCart();
+  const session = await auth();
+  const userId = session?.user?.id;
     return ( <>
     <section>
 <div className="grid grid-cols-1 md:grid-cols-5">
@@ -34,7 +39,8 @@ const ProouctDetailsPage = async (props: {
             {product.brand} {product.category}
         </p>
         <h1 className="h3-bold">{product.name}</h1>
-        <p> {product.rating.toString()} of {product.numReviews} reviews</p>
+        <Rating value={Number(product.rating)} />
+        <p>{product.numReviews} reviews</p>
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <ProductPrice value={Number(product.price)} className="w-24 rounded-full bg-green-100 text-green-700 px-5 py-2"/>
 
@@ -82,6 +88,14 @@ const ProouctDetailsPage = async (props: {
     </Card>
 </div>
 </div>
+    </section>
+    <section className='mt-10'>
+      <h2 className='h2-bold mb-5'>Customer Reviews</h2>
+      <ReviewList
+        productId={product.id}
+        productSlug={product.slug}
+        userId={userId || ''}
+      />
     </section>
     </>  );
 }
