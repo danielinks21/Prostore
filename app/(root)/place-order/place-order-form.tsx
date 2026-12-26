@@ -1,38 +1,44 @@
 'use client';
 
 import { Check, Loader } from 'lucide-react';
-import { useFormStatus } from 'react-dom';
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
 import { createOrder } from '@/lib/Actions/order.actions';
-
-const PlaceOrderButton = () => {
-  const { pending } = useFormStatus();
-  return (
-    <Button disabled={pending} className='w-full'>
-      {pending ? (
-        <Loader className='w-4 h-4 animate-spin' />
-      ) : (
-        <Check className='w-4 h-4' />
-      )}{' '}
-      Place Order
-    </Button>
-  );
-};
 
 const PlaceOrderForm = () => {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const res = await createOrder();
-    if (res.redirectTo) router.push(res.redirectTo);
+    startTransition(async () => {
+      const res = await createOrder();
+
+      if (!res.success) {
+        toast.add({
+          type: 'error',
+          description: res.message,
+        });
+        return;
+      }
+
+      if (res.redirectTo) router.push(res.redirectTo);
+    });
   };
 
   return (
     <form onSubmit={handleSubmit} className='w-full'>
-      <PlaceOrderButton />
+      <Button type='submit' disabled={isPending} className='w-full'>
+        {isPending ? (
+          <Loader className='w-4 h-4 animate-spin' />
+        ) : (
+          <Check className='w-4 h-4' />
+        )}{' '}
+        Place Order
+      </Button>
     </form>
   );
 };
